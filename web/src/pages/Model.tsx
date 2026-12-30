@@ -1,0 +1,12 @@
+import { useApi, type FieldName, type Report } from '../api';
+import { Head, Loaded, useWords } from '../ui';
+
+export function ModelPage() {
+  const w = useWords();
+  const page = useApi<Report>('/model');
+  return <><Head title={w.t('score.title')} lead={w.t('score.lead')} /><Loaded from={page}>{({ report: r, here }) => <>
+    <section className="card"><h2>{w.t('score.here')}</h2>{here.documents === 0 ? <p className="soft">{w.t('score.hereNone')}</p> : <dl className="score"><div><dt>{w.t('score.untouched')}</dt><dd>{w.t('score.of', { n: here.untouched, all: here.documents })}</dd><small>{w.t('score.untouchedText')}</small></div><div><dt>{w.t('score.sureHere')}</dt><dd>{w.t('score.of', { n: here.sureWrong, all: here.sure })}</dd><small>{w.t('score.sureHereText')}</small></div><div><dt>{w.t('score.learned')}</dt><dd>{w.n(here.learned)}</dd><small>{w.t('score.learnedText')}</small></div></dl>}</section>
+    <section className="card"><h2>{w.t('score.test')}</h2><p className="soft">{w.t('score.testText', { n: r.sheets })}</p><dl className="score"><div><dt>{w.t('score.right')}</dt><dd>{w.percent(r.right)}</dd><small>{w.t('score.rules', { n: w.percent(r.rules) })}</small></div><div><dt>{w.t('score.alone')}</dt><dd>{w.percent(r.alone)}</dd><small>{w.t('score.aloneWrong', { n: w.percent(r.alone_wrong) })}</small></div><div><dt>{w.t('score.sureWrong')}</dt><dd>{w.percent(r.sure_wrong)}</dd><small>{w.t('score.sureWrongText', { n: w.percent(r.sure) })}</small></div><div><dt>{w.t('score.rows')}</dt><dd>{w.percent(r.rows)}</dd><small>{w.t('score.pictures', { a: w.percent(r.by_picture.clean), b: w.percent(r.by_picture.scan), c: w.percent(r.by_picture.photo) })}</small></div></dl></section>
+    <section className="card"><h2>{w.t('score.fields')}</h2><ul className="pairs">{(Object.entries(r.fields) as [FieldName, { right: number; rules: number }][]).map(([n, v]) => <li key={n}><span>{w.t(`field.${n}`)}</span><div><i style={{ width: `${v.right * 100}%` }} /><b>{w.percent(v.right)}</b></div><div><i className="rule" style={{ width: `${v.rules * 100}%` }} /><b>{w.percent(v.rules)}</b></div></li>)}</ul><p className="legend"><i className="key" />{w.t('score.this')}<i className="key rule" />{w.t('score.plain')}</p></section>
+    <section className="card"><h2>{w.t('score.careful')}</h2><ul className="plain-list">{(['score.c1', 'score.c2', 'score.c3'] as const).map((k) => <li key={k}>{w.t(k)}</li>)}</ul></section></>}</Loaded></>;
+}
